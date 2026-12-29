@@ -1,7 +1,12 @@
 """Unit tests, without the internet: python3 -m unittest discover -s tests -p 'test_*.py'"""
+import contextlib
+import hashlib
+import io
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import build  # noqa: E402
@@ -46,7 +51,17 @@ class Files(unittest.TestCase):
 
     def test_a_list_cannot_write_outside_the_folder(self):
         with self.assertRaises(SystemExit):
-            build.get("/../../outside", Path("/tmp/store/repo"))
+            build.get("/../../outside", Path("/tmp/store/repo"), lambda path: True)
+
+    def test_tries_the_next_address(self):
+        """The first is cut off, the second has another file, and the third is right."""
+        answers = [TimeoutError("cut off"), io.BytesIO(b"old"), io.BytesIO(b"right")]
+        file = {"name": "/a/b.apk", "sha256": hashlib.sha256(b"right").hexdigest()}
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()), \
+                mock.patch("urllib.request.urlopen", side_effect=answers) as asked:
+            self.assertEqual(build.get_checked(file, Path(folder)).read_bytes(), b"right")
+        self.assertEqual([c.args[0].split("/")[2] for c in asked.call_args_list],
+                         [a.split("/")[2] for a in build.LIST["source"]["addresses"]])
 
     def test_apps_json(self):
         for app in build.LIST["apps"]:

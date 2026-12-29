@@ -7,12 +7,14 @@ fdroidserver (for the signature on the list), jarsigner, and apksigner. README.m
 import gzip
 import hashlib
 import html
+import http.client
 import json
 import re
 import shutil
 import subprocess
 import sys
 import tarfile
+import time
 import urllib.request
 import zipfile
 from datetime import datetime, timezone
@@ -47,23 +49,35 @@ def signer_of(apk):
     return found.pop()
 
 
-def get(name, repo):
-    """Download a file of F-Droid's store to the same place in ours."""
+def get(name, repo, right):
+    """Download a file of F-Droid's store to the same place in ours. right(path) says whether it's the file we want.
+
+    F-Droid's server is sometimes slow or cut off, so this tries its mirrors too, and then all of them once more.
+    """
     path = (repo / name.lstrip("/")).resolve()
     if repo.resolve() not in path.parents:
         sys.exit("%r is outside the folder" % name)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with urllib.request.urlopen(LIST["source"]["address"] + "/" + name.lstrip("/"), timeout=60) as answer, open(path, "wb") as f:
-        shutil.copyfileobj(answer, f)
-    return path
+    for address in LIST["source"]["addresses"] * 2:
+        started = time.monotonic()
+        try:
+            with urllib.request.urlopen(address + "/" + name.lstrip("/"), timeout=20) as answer, open(path, "wb") as f:
+                while block := answer.read(1 << 18):
+                    f.write(block)
+                    if time.monotonic() - started > 120:
+                        raise TimeoutError("too slow")
+            if right(path):
+                return path
+            problem = "it isn't the file in F-Droid's list"  # such as a mirror that's a day behind
+        except (OSError, http.client.HTTPException) as error:
+            problem = error
+        print("  %s from %s: %s" % (path.name, address, problem))
+    sys.exit("Couldn't get %s from F-Droid or its mirrors." % path.name)
 
 
 def get_checked(file, repo):
     """The same, for a file that a list names, checked against it."""
-    path = get(file["name"], repo)
-    if sha256(path) != file["sha256"]:
-        sys.exit("%s doesn't match F-Droid's list" % path.name)
-    return path
+    return get(file["name"], repo, lambda path: sha256(path) == file["sha256"])
 
 
 def compress(path):
@@ -76,8 +90,15 @@ def fetch_list(repo):
     """F-Droid's signed list, whole, and the smaller files that take a phone from an older list to this one."""
     from fdroidserver import common, index
     common.get_config()  # finds jarsigner
-    jar = get("entry.jar", repo)
-    index.get_index_from_jar(str(jar), LIST["source"]["fingerprint"])  # stops if someone else signed it
+
+    def signed(path):
+        try:
+            index.get_index_from_jar(str(path), LIST["source"]["fingerprint"])
+        except Exception as error:  # fdroidserver has several for this
+            print("  %s" % error)
+            return False
+        return True
+    jar = get("entry.jar", repo, signed)
     with zipfile.ZipFile(jar) as z:
         entry = json.loads(z.read("entry.json"))
     path = get_checked(entry["index"], repo)
