@@ -2,6 +2,7 @@
 import contextlib
 import hashlib
 import io
+import re
 import sys
 import tempfile
 import unittest
@@ -41,12 +42,19 @@ class Newest(unittest.TestCase):
 
 class Files(unittest.TestCase):
     def test_page(self):
-        app = {"id": "org.example", "title": "This & that", "what": "An app.", "picture": None, "source": None, "files": [
-            {"name": "a.apk", "label": "Download", "size": 1000, "version": "1", "min_sdk": 24}]}
+        app = {"id": "org.example", "title": "This & that", "what": {"en": "An app.", "fr": "Une application."}, "picture": None, "source": None, "files": [
+            {"name": "a.apk", "path": "fdroid/repo/a.apk", "label": build.ONE_FILE, "size": 1000, "version": "1", "min_sdk": 24}]}
         page = build.page([app])
         self.assertIn("This &amp; that", page)
         self.assertIn("For Android 7 and newer", page)
+        self.assertIn("Pour Android 7 et plus récent", page)
+        self.assertEqual(page.count('<div lang="en">'), page.count('<div lang="fr">'))
+        ids = re.findall(r' id="([^"]+)"', page)
+        self.assertEqual(len(ids), len(set(ids)))
+        for link in re.findall(r'href="#([^"]+)"', page):
+            self.assertIn(link, ids + ["en", "fr", "org.fdroid.fdroid"])
         self.assertIn('href="/fdroid/repo/a.apk"', page)
+        self.assertIn("window.setPageTheme", page)  # Faya Spot's toolbar calls it
         self.assertNotIn("{{", page)
 
     def test_a_list_cannot_write_outside_the_folder(self):
@@ -65,7 +73,11 @@ class Files(unittest.TestCase):
 
     def test_apps_json(self):
         for app in build.LIST["apps"]:
+            if "release" in app:
+                self.assertRegex(app["release"]["url"], "^https://github.com/[^/]+/[^/]+/releases/download/")
+                self.assertRegex(app["release"]["sha256"], "^[0-9a-f]{64}$")
             self.assertRegex(app["signer"], "^[0-9a-f]{64}$")
+            self.assertEqual(sorted(app["what"]), ["en", "fr"], app["title"])
         self.assertRegex(build.VERSION, r"^\d+\.\d+\.\d+$")
 
 

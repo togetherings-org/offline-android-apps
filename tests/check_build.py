@@ -35,21 +35,21 @@ def files(store):
     repo = store / "fdroid/repo"
     with zipfile.ZipFile(repo / "entry.jar") as jar:
         entry = json.loads(jar.read("entry.json"))
-    known = {"entry.jar"}
+    known = {"fdroid/repo/entry.jar"}
     for file in [entry["index"], *entry["diffs"].values()]:
         name = file["name"].lstrip("/") + ".gz"
         check(sha256(gzip.decompress((repo / name).read_bytes())) == file["sha256"], name + " isn't the one F-Droid signed")
-        known.add(name)
-    apps = json.loads((store / "apps/apps.json").read_text(encoding="utf-8"))["apps"]
+        known.add("fdroid/repo/" + name)
+    apps = json.loads((store / "app-store/apps.json").read_text(encoding="utf-8"))["apps"]
     for app in apps:
         for file in app["files"]:
-            check(sha256((repo / file["name"]).read_bytes()) == file["sha256"], file["name"])
-            known.add(file["name"])
+            check(sha256((store / file["path"]).read_bytes()) == file["sha256"], file["name"])
+            known.add(file["path"])
         if app["picture"]:
             known.add(app["picture"])
-    found = {p.relative_to(repo).as_posix() for p in repo.rglob("*") if p.is_file()}
+    found = {p.relative_to(store).as_posix() for folder in (repo, store / "app-store/files") for p in folder.rglob("*") if p.is_file()}
     check(found == known, "files that no list names, or missing ones: %s" % sorted(found ^ known))
-    page = (store / "apps/index.html").read_text(encoding="utf-8")
+    page = (store / "app-store/index.html").read_text(encoding="utf-8")
     check("{{" not in page, "the page has a part that isn't filled in")
     check("faya" not in page.lower(), "the page should work on any server, but names Faya Spot")
     for link in re.findall(r'(?:href|src)="/([^"]+)"', page):
@@ -72,24 +72,24 @@ def get(path, **headers):
 
 
 def served(store, apps):
-    status, headers, body = get("/apps/")
-    check(status == 200 and body == (store / "apps/index.html").read_bytes(), "/apps/ should be the page")
-    check("no-cache" in headers["Cache-Control"], "/apps/ should be checked for changes each time")
-    for path in ("/apps", "/fdroid", "/fdroid/", "/fdroid/repo", "/fdroid/repo/", "/fdroid/repo?fingerprint=ABC"):
+    status, headers, body = get("/app-store/")
+    check(status == 200 and body == (store / "app-store/index.html").read_bytes(), "/app-store/ should be the page")
+    check("no-cache" in headers["Cache-Control"], "/app-store/ should be checked for changes each time")
+    for path in ("/app-store", "/fdroid", "/fdroid/", "/fdroid/repo", "/fdroid/repo/", "/fdroid/repo?fingerprint=ABC"):
         status, headers, _ = get(path)
-        check((status, headers["Location"]) == (302, "/apps/"), "%s should lead to the page, but gave %s %s" % (path, status, headers["Location"]))
-    for path in ("/apps/none", "/fdroid/repo/none.apk", "/fdroid/repo/none.json", "/fdroid/repo/icons/none.png", "/nginx.conf"):
+        check((status, headers["Location"]) == (302, "/app-store/"), "%s should lead to the page, but gave %s %s" % (path, status, headers["Location"]))
+    for path in ("/app-store/none", "/fdroid/repo/none.apk", "/fdroid/repo/none.json", "/fdroid/repo/icons/none.png", "/nginx.conf"):
         check(get(path)[0] == 404, path + " should be missing")
-    check(get("/apps/apps.json")[0] == 200, "/apps/apps.json")
+    check(get("/app-store/apps.json")[0] == 200, "/app-store/apps.json")
     for app in apps:
         for file in app["files"]:
-            status, headers, body = get("/fdroid/repo/" + file["name"])
+            status, headers, body = get("/" + file["path"])
             check(status == 200 and sha256(body) == file["sha256"], file["name"] + " over nginx")
             check(headers["Content-Type"] == "application/vnd.android.package-archive", "%s has the type %s" % (file["name"], headers["Content-Type"]))
-            status, _, body = get("/fdroid/repo/" + file["name"], Range="bytes=5-")
+            status, _, body = get("/" + file["path"], Range="bytes=5-")
             check(status == 206 and len(body) == file["size"] - 5, "phones should be able to carry on downloading " + file["name"])
         if app["picture"]:
-            check(get("/fdroid/repo/" + app["picture"])[0] == 200, app["picture"])
+            check(get("/" + app["picture"])[0] == 200, app["picture"])
     check(get("/fdroid/repo/entry.jar")[2] == (store / "fdroid/repo/entry.jar").read_bytes(), "entry.jar over nginx")
     for path in (store / "fdroid/repo").rglob("*.json.gz"):
         name = "/fdroid/repo/" + path.relative_to(store / "fdroid/repo").as_posix()[:-3]
