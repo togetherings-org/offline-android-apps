@@ -1,0 +1,45 @@
+# Makes the store and checks it, on every pull request and every change to main.
+name: Check
+
+on:
+  push:
+    branches: [main, claude/first-version]     # pull requests run the checks themselves
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  files:
+    name: Scripts and settings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: yamllint
+        run: |
+          pip install --quiet yamllint
+          yamllint --strict .
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
+
+  build:
+    name: Build
+    uses: ./.github/workflows/build.yml
+
+  # The name a "Protect main" ruleset asks for: it passes only when every job above passed.
+  # Add new jobs to "needs".
+  checks-passed:
+    name: Checks passed
+    if: always()
+    needs: [files, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every check passed
+        run: |
+          echo '${{ toJSON(needs) }}'
+          test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "false"

@@ -1,0 +1,50 @@
+# When a release is published (tag vX.Y.Z, the same as VERSION), makes the store with the newest apps and attaches it,
+# with its checksum. What's in it goes at the end of the release's notes.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ github.event.release.tag_name }}
+
+  attach:
+    name: Attach it to the release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - name: Check the tag matches the version
+        run: |
+          test "v$(cat VERSION)" = "$TAG" || { echo "::error::Tag $TAG doesn't match VERSION, $(cat VERSION)"; exit 1; }
+      - uses: actions/download-artifact@v8
+        with:
+          name: offline-app-store
+          path: dist
+      - name: Attach it
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS)
+          gh release view "$TAG" --json body --jq .body > notes.md
+          if [ -z "$(tr -d '[:space:]' < notes.md)" ]; then
+            awk -v v="$(cat VERSION)" '$0 == "## " v {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.md
+          fi
+          if ! grep -q "copied unchanged from F-Droid's list" notes.md; then
+            { echo; cat dist/notes.md; } >> notes.md
+          fi
+          gh release upload "$TAG" dist/*.tar dist/SHA256SUMS --clobber
+          gh release edit "$TAG" --notes-file notes.md
