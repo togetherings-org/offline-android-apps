@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- The page of apps for phones, at /apps/. tools/build.py puts the apps in place of APPS in double braces.
+<!-- The page of apps for phones, at /app-store/. tools/build.py puts the apps in place of APPS in double braces.
      The script fills in this server's own address, so the page works on any server. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -49,19 +49,22 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--text);outline-offs
 <p>The F-Droid app can update the apps from this page, from the internet or from this box. You set it up once.</p>
 <ol>
 <li>Install <a href="#org.fdroid.fdroid">F-Droid</a> from the list above.</li>
-<li>While you're on this Wi-Fi: <a class="go" id="add" href="#by-hand">Add this box to F-Droid</a></li>
-<li>In F-Droid, tap Add mirror. Updates then show up in My apps.</li>
+<li>Join this Wi-Fi in your phone's settings, and stay connected if the phone says it has no internet. Turn off mobile data.</li>
+<li>Tap <a class="go" id="add" href="#by-hand">Add this box to F-Droid</a></li>
+<li>In F-Droid, tap Add mirror. You can turn mobile data on again.</li>
 </ol>
+<p>To update from this box later, join this Wi-Fi with mobile data off, and open My apps in F-Droid.</p>
 <p><b>F-Droid shows thousands of apps, but this box only has the ones on this page.</b> The others need the internet, and won't download without it.</p>
 <details id="by-hand">
-<summary>If the button does nothing</summary>
-<p>In F-Droid, open Repositories, tap the plus sign, and choose "Enter repository URL manually". Type <b class="address" data-path="/fdroid/repo">this page's address, but with /fdroid/repo at the end in place of /apps/</b>.</p>
+<summary>If the button does nothing, or F-Droid can't find this box</summary>
+<p>Check that mobile data is off, and that you joined this Wi-Fi in the phone's settings. If an app joined it for you, F-Droid can't use it: close that app, then join in the settings.</p>
+<p>In F-Droid, open Repositories, tap the plus sign, and choose "Enter repository URL manually". Type <b class="address" data-path="/fdroid/repo">this page's address, but with /fdroid/repo at the end in place of /app-store/</b>.</p>
 </details>
 
 <h2>If something goes wrong</h2>
 <details>
 <summary>The file doesn't download</summary>
-<p>The page that opens by itself when you join the Wi-Fi often can't download files. Open your browser, such as Chrome, and go to <b class="address" data-path="/apps/">the address of this page</b>. If the browser warns about the download, choose to keep the file.</p>
+<p>The page that opens by itself when you join the Wi-Fi often can't download files. Open your browser, such as Chrome, and go to <b class="address" data-path="/app-store/">the address of this page</b>. If the browser warns about the download, choose to keep the file.</p>
 </details>
 <details>
 <summary>Android won't install it</summary>

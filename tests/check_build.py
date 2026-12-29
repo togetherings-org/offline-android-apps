@@ -40,7 +40,7 @@ def files(store):
         name = file["name"].lstrip("/") + ".gz"
         check(sha256(gzip.decompress((repo / name).read_bytes())) == file["sha256"], name + " isn't the one F-Droid signed")
         known.add(name)
-    apps = json.loads((store / "apps/apps.json").read_text(encoding="utf-8"))["apps"]
+    apps = json.loads((store / "app-store/apps.json").read_text(encoding="utf-8"))["apps"]
     for app in apps:
         for file in app["files"]:
             check(sha256((repo / file["name"]).read_bytes()) == file["sha256"], file["name"])
@@ -49,7 +49,7 @@ def files(store):
             known.add(app["picture"])
     found = {p.relative_to(repo).as_posix() for p in repo.rglob("*") if p.is_file()}
     check(found == known, "files that no list names, or missing ones: %s" % sorted(found ^ known))
-    page = (store / "apps/index.html").read_text(encoding="utf-8")
+    page = (store / "app-store/index.html").read_text(encoding="utf-8")
     check("{{" not in page, "the page has a part that isn't filled in")
     check("faya" not in page.lower(), "the page should work on any server, but names Faya Spot")
     for link in re.findall(r'(?:href|src)="/([^"]+)"', page):
@@ -72,15 +72,15 @@ def get(path, **headers):
 
 
 def served(store, apps):
-    status, headers, body = get("/apps/")
-    check(status == 200 and body == (store / "apps/index.html").read_bytes(), "/apps/ should be the page")
-    check("no-cache" in headers["Cache-Control"], "/apps/ should be checked for changes each time")
-    for path in ("/apps", "/fdroid", "/fdroid/", "/fdroid/repo", "/fdroid/repo/", "/fdroid/repo?fingerprint=ABC"):
+    status, headers, body = get("/app-store/")
+    check(status == 200 and body == (store / "app-store/index.html").read_bytes(), "/app-store/ should be the page")
+    check("no-cache" in headers["Cache-Control"], "/app-store/ should be checked for changes each time")
+    for path in ("/app-store", "/fdroid", "/fdroid/", "/fdroid/repo", "/fdroid/repo/", "/fdroid/repo?fingerprint=ABC"):
         status, headers, _ = get(path)
-        check((status, headers["Location"]) == (302, "/apps/"), "%s should lead to the page, but gave %s %s" % (path, status, headers["Location"]))
-    for path in ("/apps/none", "/fdroid/repo/none.apk", "/fdroid/repo/none.json", "/fdroid/repo/icons/none.png", "/nginx.conf"):
+        check((status, headers["Location"]) == (302, "/app-store/"), "%s should lead to the page, but gave %s %s" % (path, status, headers["Location"]))
+    for path in ("/app-store/none", "/fdroid/repo/none.apk", "/fdroid/repo/none.json", "/fdroid/repo/icons/none.png", "/nginx.conf"):
         check(get(path)[0] == 404, path + " should be missing")
-    check(get("/apps/apps.json")[0] == 200, "/apps/apps.json")
+    check(get("/app-store/apps.json")[0] == 200, "/app-store/apps.json")
     for app in apps:
         for file in app["files"]:
             status, headers, body = get("/fdroid/repo/" + file["name"])

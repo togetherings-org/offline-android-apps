@@ -190,9 +190,9 @@ def notes(apps, entry):
 
 def write(store, apps, entry):
     """Everything in the store that isn't F-Droid's."""
-    (store / "apps").mkdir(parents=True, exist_ok=True)
-    (store / "apps/index.html").write_text(page(apps), encoding="utf-8", newline="\n")
-    (store / "apps/apps.json").write_text(json.dumps(
+    (store / "app-store").mkdir(parents=True, exist_ok=True)
+    (store / "app-store/index.html").write_text(page(apps), encoding="utf-8", newline="\n")
+    (store / "app-store/apps.json").write_text(json.dumps(
         {"kind": "offline-app-store", "version": VERSION, "list_time": entry["timestamp"], "apps": apps},
         indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     shutil.copyfile(ROOT / "nginx/offline-app-store.conf", store / "nginx.conf")

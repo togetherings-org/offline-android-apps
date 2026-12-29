@@ -25,8 +25,8 @@ refused, and a list of our own would need a key to make and keep safe.
 Each [release](https://github.com/togetherings-org/offline-app-store/releases) has `offline-app-store-<version>.tar` and its
 checksum in `SHA256SUMS`. Inside are:
 
-- `apps/`, the page, to serve at `/apps/`. `apps.json` beside it lists the apps for programs to read: each one's ID and
-  signer, and each file's version, checksum, oldest Android (`min_sdk`), and kinds of processor (empty means any).
+- `app-store/`, the page, to serve at `/app-store/`. `apps.json` beside it lists the apps for programs to read: each one's
+  ID and signer, and each file's version, checksum, oldest Android (`min_sdk`), and kinds of processor (empty means any).
 - `fdroid/repo/`, the mirror, to serve at `/fdroid/repo`. F-Droid's list, whole, and the files for only our apps.
 - `nginx.conf`, the settings for nginx ([`nginx/offline-app-store.conf`](nginx/offline-app-store.conf) here).
 
@@ -42,19 +42,23 @@ sudo cp /library/www/offline-app-store/nginx.conf /etc/nginx/conf.d/offline-app-
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-Then open `/apps/` on the server from a phone. To take it out, delete that folder and that file, and reload nginx.
+Then open `/app-store/` on the server from a phone. To take it out, delete that folder and that file, and reload nginx.
 
 Always replace the whole folder. F-Droid offers whatever its list says is newest, so the list and the apps have to
 change together. For another web server, the comments in `nginx.conf` say what it needs to do.
 
 ## How phones use the mirror
 
-This comes from the code of F-Droid 2.0.3 and 2.1.0-alpha1. **It isn't tested on a phone yet.**
+This comes from the code of F-Droid 2.0.3 and 2.1.0-alpha1. One phone has added a server this way
+(December 2026). **Updating an app from it isn't tested on a phone yet.**
 
 - **People add it once,** with a button on the page. F-Droid recognizes a store by its signature, not its address. So it
   sees the store it already has, and offers "Add mirror".
 - **The button is an Android link that names the F-Droid app** (`intent://fdroid.link/#http://…`). F-Droid doesn't open
   `fdroidrepo://` links, and `fdroidrepos://` links always use HTTPS. Typing the address in F-Droid is the other way.
+- **The whole phone has to use the server's Wi-Fi,** with mobile data off. Phones send F-Droid over mobile data when a Wi-Fi
+  has no internet. An app that joins a Wi-Fi only for itself, such as the Faya Spot app, doesn't bring F-Droid along. The
+  page says so.
 - **It shows the whole store.** Apps that aren't on the server can't be downloaded offline, and the page says so.
 - **It ignores a list that isn't newer than its own,** so a server with an old list does no harm, and its clock doesn't
   matter.
