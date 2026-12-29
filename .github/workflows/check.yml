@@ -3,7 +3,7 @@ name: Check
 
 on:
   push:
-    branches: [main, claude/first-version]     # pull requests run the checks themselves
+    branches: [main]     # pull requests run the checks themselves
   pull_request:
   workflow_dispatch:
 
