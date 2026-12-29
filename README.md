@@ -83,6 +83,12 @@ registered then needs a setting on the phone, with a one-day wait, which the pag
 The page is in English and French. The words are in `page/index.html`, and each app's own description is in `apps.json`,
 since F-Droid has only some of them in French. Change both languages together.
 
+## Light and dark
+
+The page is light or dark like the device. A server that lets people choose a theme for all its pages can pass the choice
+on: its script calls `setPageTheme("light")`, `setPageTheme("dark")`, or `setPageTheme("auto")` on the page. Faya Spot's
+toolbar does this.
+
 ## Changing the apps
 
 The list is [`apps.json`](apps.json). There are no versions in it: each build gets the newest version of each app, for

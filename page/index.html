@@ -8,8 +8,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Phone apps</title>
 <style>
-:root{--page:#fff;--soft:#f1f3f4;--text:#000;--text2:#4d5156;--line:#dadce0;--accent:#1a4fa3;--on:#fff;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--page:#0e1620;--soft:#1e2b38;--text:#fff;--text2:#c4ccd5;--line:#2c3a48;--accent:#8ab4f8;--on:#0b1d2e}}
+/* Light and dark, like the device, unless data-theme says which. */
+:root{--page:#fff;--soft:#f1f3f4;--text:#000;--text2:#4d5156;--line:#dadce0;--accent:#1a4fa3;--on:#fff;color-scheme:light}
+:root[data-theme=dark]{--page:#0e1620;--soft:#1e2b38;--text:#fff;--text2:#c4ccd5;--line:#2c3a48;--accent:#8ab4f8;--on:#0b1d2e;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--page:#0e1620;--soft:#1e2b38;--text:#fff;--text2:#c4ccd5;--line:#2c3a48;--accent:#8ab4f8;--on:#0b1d2e;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:44rem;padding:3.5rem 1.1rem 2rem;background:var(--page);color:var(--text);font:1.0625rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
 h1{font-size:1.9rem;line-height:1.15;margin:0 0 .5rem}
@@ -38,6 +40,17 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--text);outline-offs
   function use(lang) { r.lang = lang; d.title = lang === "fr" ? "Applications pour téléphone" : "Phone apps"; }
   use(/^#(en|fr)$/.test(location.hash) ? location.hash.slice(1) : /^fr/i.test(navigator.language || "") ? "fr" : "en");
   window.useLanguage = use;
+  // For a server that lets people choose a theme on its pages: its script calls setPageTheme with "light", "dark", or
+  // "auto" (like the device). The page remembers it, to open in the right one next time.
+  var KEY = "offline-app-store-theme";
+  function show(theme) {
+    if (theme === "light" || theme === "dark") { r.setAttribute("data-theme", theme); } else { r.removeAttribute("data-theme"); }
+  }
+  window.setPageTheme = function (theme) {
+    show(theme);
+    try { localStorage.setItem(KEY, theme); } catch (e) { /* private mode */ }
+  };
+  try { show(localStorage.getItem(KEY)); } catch (e) { /* private mode */ }
 })();
 </script>
 </head>

@@ -54,6 +54,7 @@ class Files(unittest.TestCase):
         for link in re.findall(r'href="#([^"]+)"', page):
             self.assertIn(link, ids + ["en", "fr", "org.fdroid.fdroid"])
         self.assertIn('href="/fdroid/repo/a.apk"', page)
+        self.assertIn("window.setPageTheme", page)  # Faya Spot's toolbar calls it
         self.assertNotIn("{{", page)
 
     def test_a_list_cannot_write_outside_the_folder(self):
