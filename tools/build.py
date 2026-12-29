@@ -47,7 +47,7 @@ def signer_of(apk):
     done = subprocess.run(["apksigner", "verify", "--print-certs", str(apk)], capture_output=True, text=True)
     if done.returncode:
         sys.exit("%s isn't signed properly:\n%s%s" % (apk.name, done.stdout, done.stderr))
-    found = set(re.findall(r"certificate SHA-256 digest: ([0-9a-f]{64})", done.stdout))
+    found = set(re.findall(r"^(?!Source Stamp).*certificate SHA-256 digest: ([0-9a-f]{64})", done.stdout, re.M))
     if len(found) != 1:
         sys.exit("%s should have one signer, not %d" % (apk.name, len(found)))
     return found.pop()
@@ -68,7 +68,7 @@ def get(name, repo, right):
             with urllib.request.urlopen(address + "/" + name.lstrip("/"), timeout=20) as answer, open(path, "wb") as f:
                 while block := answer.read(1 << 18):
                     f.write(block)
-                    if time.monotonic() - started > 120:
+                    if time.monotonic() - started > 300:
                         raise TimeoutError("too slow")
             if right(path):
                 return path
@@ -136,9 +136,47 @@ def newest(package, signer):
     return chosen
 
 
+def fetch_release(app, store):
+    """An app that isn't on F-Droid: the one file from its makers that apps.json names. It goes beside the page."""
+    release, folder = app["release"], store / "app-store/files"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / ("%s_%d.apk" % (app["id"], release["code"]))
+    print("downloading %s %s" % (app["title"], release["version"]))
+    with urllib.request.urlopen(release["url"], timeout=60) as answer, open(path, "wb") as f:
+        shutil.copyfileobj(answer, f)
+    if sha256(path) != release["sha256"] or signer_of(path) != app["signer"]:
+        sys.exit("%s isn't the file that apps.json describes" % release["url"])
+    picture = folder / (app["id"] + ".png")
+    with zipfile.ZipFile(path) as z:
+        picture.write_bytes(z.read(release["picture"]))
+        processors = sorted({name.split("/")[1] for name in z.namelist() if re.fullmatch("lib/[^/]+/.+", name)})
+    say_if_newer(app)
+    return {**{key: value for key, value in app.items() if key != "release"},
+            "picture": picture.relative_to(store).as_posix(), "files": [{
+                "name": path.name, "path": path.relative_to(store).as_posix(), "code": release["code"],
+                "version": release["version"], "size": path.stat().st_size, "sha256": release["sha256"],
+                "min_sdk": release["min_sdk"], "processors": processors, "label": ONE_FILE}]}
+
+
+def say_if_newer(app):
+    """A warning on GitHub when the makers have a newer release. It never stops the build."""
+    address = "https://api.github.com/repos/%s/releases/latest" % "/".join(app["release"]["url"].split("/")[3:5])
+    try:
+        with urllib.request.urlopen(address, timeout=20) as answer:
+            latest = json.load(answer)["tag_name"].lstrip("v")
+    except (OSError, ValueError, KeyError, http.client.HTTPException) as error:
+        print("  couldn't check for a newer %s: %s" % (app["title"], error))
+        return
+    if latest != app["release"]["version"]:
+        print("::warning file=apps.json::%s %s is out, and apps.json has %s" % (app["title"], latest, app["release"]["version"]))
+
+
 def fetch_apps(listed, repo):
     apps = []
     for app in LIST["apps"]:
+        if "release" in app:
+            apps.append(fetch_release(app, repo.parent.parent))
+            continue
         package = listed["packages"].get(app["id"])
         chosen = newest(package, app["signer"]) if package else {}
         if not chosen:
@@ -147,7 +185,7 @@ def fetch_apps(listed, repo):
         icons = about.get("icon") or {}
         icon = icons.get("en-US") or next(iter(icons.values()), None)
         entry = {**app, "license": about.get("license"), "source": about.get("sourceCode"),
-                 "picture": get_checked(icon, repo) and icon["name"].lstrip("/") if icon else None, "files": []}
+                 "picture": get_checked(icon, repo) and "fdroid/repo" + icon["name"] if icon else None, "files": []}
         for code, (processor, version) in chosen.items():
             manifest = version["manifest"]
             print("downloading %s %s (%d)" % (app["title"], manifest["versionName"], code))
@@ -155,7 +193,7 @@ def fetch_apps(listed, repo):
             if signer != app["signer"]:
                 sys.exit("%s %d is signed by %s, but apps.json has %s" % (app["title"], code, signer, app["signer"]))
             entry["files"].append({
-                "name": version["file"]["name"].lstrip("/"), "code": code, "version": manifest["versionName"],
+                "name": version["file"]["name"].lstrip("/"), "path": "fdroid/repo" + version["file"]["name"], "code": code, "version": manifest["versionName"],
                 "size": version["file"]["size"], "sha256": version["file"]["sha256"],
                 "min_sdk": manifest["usesSdk"]["minSdkVersion"],
                 "processors": manifest.get("nativecode") or [],  # empty: any
@@ -176,7 +214,7 @@ def page(apps):
         buttons = ""
         for number, file in enumerate(app["files"]):
             size = max(1, round(file["size"] / 1e6))
-            buttons += '<a class="%s" href="/fdroid/repo/%s">%s</a>' % ("other" if number else "go", esc(file["name"]), both({
+            buttons += '<a class="%s" href="/%s">%s</a>' % ("other" if number else "go", esc(file["path"]), both({
                 "en": "%s <small>(%d MB)</small>" % (esc(file["label"]["en"]), size),
                 "fr": "%s <small>(%d&nbsp;Mo)</small>" % (esc(file["label"]["fr"]), size)}))
         if first["min_sdk"] not in ANDROID:
@@ -185,7 +223,7 @@ def page(apps):
         source = {"en": ' <a href="%s">Source code</a> (needs the internet).', "fr": ' <a href="%s">Code source</a> (avec Internet).'}
         cards.append('<li id="%s">%s<div><h3>%s</h3>%s%s</div></li>' % (
             esc(app["id"]),
-            '<img src="/fdroid/repo/%s" alt="" width="56" height="56">' % esc(app["picture"]) if app["picture"] else "",
+            '<img src="/%s" alt="" width="56" height="56">' % esc(app["picture"]) if app["picture"] else "",
             esc(app["title"]),
             both({lang: '%s</p><p class="small" lang="%s">%s' % (
                 esc(app["what"][lang]), lang, facts[lang] % (ANDROID[first["min_sdk"]], esc(first["version"]))
@@ -196,7 +234,7 @@ def page(apps):
 
 def notes(apps, entry):
     """What's in this build, for the release's page."""
-    lines = ["Apps, copied unchanged from F-Droid's list of %s:" % day(entry), ""]
+    lines = ["Apps, copied unchanged from F-Droid (its list of %s) or from their makers:" % day(entry), ""]
     for app in apps:
         lines.append("- **%s** %s (%s), %s%s" % (
             app["title"], app["files"][0]["version"], ", ".join("%d MB" % round(f["size"] / 1e6) for f in app["files"]),

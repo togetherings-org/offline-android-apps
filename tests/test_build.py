@@ -43,7 +43,7 @@ class Newest(unittest.TestCase):
 class Files(unittest.TestCase):
     def test_page(self):
         app = {"id": "org.example", "title": "This & that", "what": {"en": "An app.", "fr": "Une application."}, "picture": None, "source": None, "files": [
-            {"name": "a.apk", "label": build.ONE_FILE, "size": 1000, "version": "1", "min_sdk": 24}]}
+            {"name": "a.apk", "path": "fdroid/repo/a.apk", "label": build.ONE_FILE, "size": 1000, "version": "1", "min_sdk": 24}]}
         page = build.page([app])
         self.assertIn("This &amp; that", page)
         self.assertIn("For Android 7 and newer", page)
@@ -73,6 +73,9 @@ class Files(unittest.TestCase):
 
     def test_apps_json(self):
         for app in build.LIST["apps"]:
+            if "release" in app:
+                self.assertRegex(app["release"]["url"], "^https://github.com/[^/]+/[^/]+/releases/download/")
+                self.assertRegex(app["release"]["sha256"], "^[0-9a-f]{64}$")
             self.assertRegex(app["signer"], "^[0-9a-f]{64}$")
             self.assertEqual(sorted(app["what"]), ["en", "fr"], app["title"])
         self.assertRegex(build.VERSION, r"^\d+\.\d+\.\d+$")

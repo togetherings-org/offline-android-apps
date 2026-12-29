@@ -12,10 +12,15 @@ servers on a local network, and works on plain HTTP.
 ## What's in it
 
 - **[F-Droid](https://f-droid.org/),** an app store with only free and open-source apps
+- **[Kolibri](https://learningequality.org/kolibri/),** lessons to take home. It isn't on F-Droid, so it's
+  [its makers' own file](https://github.com/learningequality/kolibri/releases), and F-Droid can't update it
 - **[LocalSend](https://f-droid.org/packages/org.localsend.localsend_app),** to send files to a phone or computer nearby
 - **[PaperKnife+](https://f-droid.org/packages/com.paperknifeplus.app/),** for everyday work with PDF files
+- **[FairScan](https://f-droid.org/packages/org.fairscan.app/),** to scan paper pages into a PDF
+- **[Nextcloud](https://f-droid.org/packages/com.nextcloud.client/)** and **[DAVx⁵](https://f-droid.org/packages/at.bitfire.davdroid/),**
+  for people with a Nextcloud account: files and photos, and contacts and calendars
 
-All three need Android 7 or newer. The whole store is about 170 MB, and the list of all F-Droid's apps is about a third of it.
+The page says which Android each one needs: 7 for the first ones, up to 9 for Nextcloud. The whole store is about 600 MB.
 
 **There's no list or signing key of our own.** F-Droid's signature covers its whole list, so a shortened copy would be
 refused, and a list of our own would need a key to make and keep safe.
@@ -27,7 +32,7 @@ checksum in `SHA256SUMS`. Inside are:
 
 - `app-store/`, the page, to serve at `/app-store/`. `apps.json` beside it lists the apps for programs to read: each one's
   ID and signer, and each file's version, checksum, oldest Android (`min_sdk`), and kinds of processor (empty means any).
-- `fdroid/repo/`, the mirror, to serve at `/fdroid/repo`. F-Droid's list, whole, and the files for only our apps.
+- `fdroid/repo/`, the mirror, to serve at `/fdroid/repo`. F-Droid's list, whole, and the files for only our apps from F-Droid.
 - `nginx.conf`, the settings for nginx ([`nginx/offline-app-store.conf`](nginx/offline-app-store.conf) here).
 
 A [Faya Spot](https://github.com/togetherings-org/faya-spot) does this by itself. On another Internet-in-a-Box, download
@@ -93,6 +98,9 @@ toolbar does this.
 
 The list is [`apps.json`](apps.json). There are no versions in it: each build gets the newest version of each app, for
 32-bit and 64-bit phones. **To give servers newer apps, publish a new release.**
+
+**An app that isn't on F-Droid** has a `release` with one exact file and its checksum. For a newer version, change its address,
+checksum, version, and code. The build warns when there is one.
 
 `signer` is the certificate an app is signed with. The build stops if it changes, since phones would refuse the update.
 

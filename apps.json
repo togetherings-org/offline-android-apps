@@ -1,5 +1,5 @@
 {
-  "about": "The apps in the store. Each build gets the newest version of each from F-Droid, unchanged. 'signer' is the SHA-256 of the certificate an app is signed with: it must never change for an app, or phones refuse the update. 'addresses' are F-Droid's own, and mirrors from its official list, to try in turn: every file is checked, so it doesn't matter which one it comes from. 'fingerprint' is the one F-Droid signs its list with.",
+  "about": "The apps in the store. Each build gets the newest version of each from F-Droid, unchanged. 'signer' is the SHA-256 of the certificate an app is signed with: it must never change for an app, or phones refuse the update. 'addresses' are F-Droid's own, and mirrors from its official list, to try in turn: every file is checked, so it doesn't matter which one it comes from. 'fingerprint' is the one F-Droid signs its list with. An app with a 'release' isn't on F-Droid: it's that one file from its makers.",
   "source": {
     "addresses": [
       "https://f-droid.org/repo",
@@ -19,6 +19,25 @@
       "signer": "43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab"
     },
     {
+      "id": "org.learningequality.Kolibri",
+      "title": "Kolibri",
+      "what": {
+        "en": "Lessons, videos, and exercises to use without the internet. It can copy them from another Kolibri on the same Wi-Fi. F-Droid can't update this app, so look here for newer versions.",
+        "fr": "Des leçons, des vidéos et des exercices à utiliser sans Internet. L'application peut les copier depuis un autre Kolibri sur le même Wi-Fi. F-Droid ne peut pas la mettre à jour : cherchez les nouvelles versions ici."
+      },
+      "signer": "accc76e46fe9b4ffcd9b6770823e974fd3e047887227884091b5642e5052ab0e",
+      "license": "MIT",
+      "source": "https://github.com/learningequality/kolibri",
+      "release": {
+        "url": "https://github.com/learningequality/kolibri/releases/download/v0.19.5/kolibri-0.19.5-0.1.10-official-release-universal.apk",
+        "sha256": "aa972f77920a5dc49938acf7e16fdb40991991929fcc31c25c7948475f18af2b",
+        "version": "0.19.5",
+        "code": 2009007992,
+        "min_sdk": 26,
+        "picture": "res/mipmap/icon.png"
+      }
+    },
+    {
       "id": "org.localsend.localsend_app",
       "title": "LocalSend",
       "what": {
@@ -35,6 +54,33 @@
         "fr": "Assemblez, divisez, signez et allégez des fichiers PDF, et transformez des images en PDF, directement sur votre téléphone."
       },
       "signer": "6bad1d719a8bb97c73fa60aa08b2b0d733c7753b0fc674a1306fcd9462238af8"
+    },
+    {
+      "id": "org.fairscan.app",
+      "title": "FairScan",
+      "what": {
+        "en": "Scan paper pages with the camera and save them as a PDF. It finds the edges of the page by itself. To make the text searchable, it needs the internet once.",
+        "fr": "Numérisez des pages avec l'appareil photo et enregistrez-les en PDF. L'application trouve elle-même les bords de la page. Pour pouvoir chercher dans le texte, il lui faut Internet une fois."
+      },
+      "signer": "446122fc28b644d30b73894134342d2f206b61d96998bd9aff5e881f8e9d96ba"
+    },
+    {
+      "id": "com.nextcloud.client",
+      "title": "Nextcloud",
+      "what": {
+        "en": "Open and share your Nextcloud files, and send it photos from your phone. You need a Nextcloud account.",
+        "fr": "Ouvrez et partagez vos fichiers Nextcloud, et envoyez-y les photos de votre téléphone. Il vous faut un compte Nextcloud."
+      },
+      "signer": "5709576f9d6c6a7687dd5d56b269d1fa5e379702b91bc83f39fd7b7c597c1b83"
+    },
+    {
+      "id": "at.bitfire.davdroid",
+      "title": "DAVx⁵",
+      "what": {
+        "en": "Keep your Nextcloud contacts and calendars in your phone's own apps. You need a Nextcloud account.",
+        "fr": "Gardez vos contacts et vos agendas Nextcloud dans les applications de votre téléphone. Il vous faut un compte Nextcloud."
+      },
+      "signer": "8b48e676a6864967791783c1d8d0fc0dd6d2ce33e1fb36787793ecd086d44707"
     }
   ]
 }
