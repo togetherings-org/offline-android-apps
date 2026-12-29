@@ -5,7 +5,7 @@ Android apps from a local server, with no internet: a page where people tap an a
 [Internet-in-a-Box](https://internet-in-a-box.org/), [Faya Spot](https://github.com/togetherings-org/faya-spot), and other
 servers on a local network, and works on plain HTTP.
 
-[Download](https://github.com/togetherings-org/offline-app-store/releases) · Plan: [plans#27](https://github.com/togetherings-org/plans/issues/27)
+[Download](https://github.com/togetherings-org/offline-app-store/releases) · Plan: [#2](https://github.com/togetherings-org/offline-app-store/issues/2)
 
 **This isn't made or endorsed by F-Droid.** The apps and F-Droid's list are unchanged copies.
 

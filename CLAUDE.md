@@ -1,6 +1,6 @@
 # Notes for working on this repository
 
-- This makes the offline app store (README.md says how it fits together). The plan is in togetherings-org/plans#27, and how
+- This makes the offline app store (README.md says how it fits together). The plan is in #2, and how
   phones could bring updates to a server is in togetherings-org/faya-spot-app#13. Keep them up to date as work here starts
   and finishes.
 - **It must work on any server,** not only a Faya Spot: no name or address of a server in the page or the settings, and
