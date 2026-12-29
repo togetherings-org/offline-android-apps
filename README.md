@@ -78,6 +78,11 @@ registered then needs a setting on the phone, with a one-day wait, which the pag
 - How long F-Droid takes to give up on the real store's addresses first
 - What it says when someone offline picks an app that the server doesn't have
 
+## Languages
+
+The page is in English and French. The words are in `page/index.html`, and each app's own description is in `apps.json`,
+since F-Droid has only some of them in French. Change both languages together.
+
 ## Changing the apps
 
 The list is [`apps.json`](apps.json). There are no versions in it: each build gets the newest version of each app, for

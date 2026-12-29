@@ -27,7 +27,11 @@ ANDROID = {21: "5", 22: "5.1", 23: "6", 24: "7", 25: "7.1", 26: "8", 27: "8.1", 
            32: "12", 33: "13", 34: "14", 35: "15", 36: "16"}
 # The processors phones have, and what the button says when an app has a file for each. The 32-bit one works on most
 # phones of both kinds, so it's first.
-PROCESSORS = {"armeabi-v7a": "Download for most phones", "arm64-v8a": "Download for 64-bit phones, if the first one won't install"}
+PROCESSORS = {
+    "armeabi-v7a": {"en": "Download for most phones", "fr": "Télécharger pour la plupart des téléphones"},
+    "arm64-v8a": {"en": "Download for 64-bit phones, if the first one won't install",
+                  "fr": "Télécharger pour les téléphones 64 bits, si le premier fichier ne s'installe pas"}}
+ONE_FILE = {"en": "Download", "fr": "Télécharger"}
 
 
 def sha256(path):
@@ -155,25 +159,37 @@ def fetch_apps(listed, repo):
                 "size": version["file"]["size"], "sha256": version["file"]["sha256"],
                 "min_sdk": manifest["usesSdk"]["minSdkVersion"],
                 "processors": manifest.get("nativecode") or [],  # empty: any
-                "label": PROCESSORS[processor] if len(chosen) > 1 else "Download"})
+                "label": PROCESSORS[processor] if len(chosen) > 1 else ONE_FILE})
         apps.append(entry)
     return apps
+
+
+def both(texts, tag="span"):
+    """The same words in each language. The page shows the one that people read."""
+    return "".join('<%s lang="%s">%s</%s>' % (tag, lang, text, tag) for lang, text in texts.items())
 
 
 def page(apps):
     esc, cards = html.escape, []
     for app in apps:
         first = app["files"][0]
-        buttons = "".join('<a class="%s" href="/fdroid/repo/%s">%s <span>(%d MB)</span></a>' % (
-            "other" if number else "go", esc(file["name"]), esc(file["label"]), max(1, round(file["size"] / 1e6)))
-            for number, file in enumerate(app["files"]))
+        buttons = ""
+        for number, file in enumerate(app["files"]):
+            size = max(1, round(file["size"] / 1e6))
+            buttons += '<a class="%s" href="/fdroid/repo/%s">%s</a>' % ("other" if number else "go", esc(file["name"]), both({
+                "en": "%s <small>(%d MB)</small>" % (esc(file["label"]["en"]), size),
+                "fr": "%s <small>(%d&nbsp;Mo)</small>" % (esc(file["label"]["fr"]), size)}))
         if first["min_sdk"] not in ANDROID:
             sys.exit("%s: add its oldest Android (%d) to ANDROID" % (app["title"], first["min_sdk"]))
-        cards.append('<li id="%s">%s<div><h3>%s</h3><p>%s</p><p class="small">For Android %s and newer. Version %s.%s</p>%s</div></li>' % (
+        facts = {"en": "For Android %s and newer. Version %s.", "fr": "Pour Android %s et plus récent. Version %s."}
+        source = {"en": ' <a href="%s">Source code</a> (needs the internet).', "fr": ' <a href="%s">Code source</a> (avec Internet).'}
+        cards.append('<li id="%s">%s<div><h3>%s</h3>%s%s</div></li>' % (
             esc(app["id"]),
             '<img src="/fdroid/repo/%s" alt="" width="56" height="56">' % esc(app["picture"]) if app["picture"] else "",
-            esc(app["title"]), esc(app["what"]), ANDROID[first["min_sdk"]], esc(first["version"]),
-            ' <a href="%s">Source code</a> (needs the internet).' % esc(app["source"]) if app["source"] else "", buttons))
+            esc(app["title"]),
+            both({lang: '%s</p><p class="small" lang="%s">%s' % (
+                esc(app["what"][lang]), lang, facts[lang] % (ANDROID[first["min_sdk"]], esc(first["version"]))
+                + (source[lang] % esc(app["source"]) if app["source"] else "")) for lang in facts}, "p"), buttons))
     text = (ROOT / "page/index.html").read_text(encoding="utf-8")
     return text.replace("{{APPS}}", "\n".join(cards)).replace("{{FINGERPRINT}}", LIST["source"]["fingerprint"].upper())
 

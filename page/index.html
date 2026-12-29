@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- The page of apps for phones, at /app-store/. tools/build.py puts the apps in place of APPS in double braces.
+<!-- The page of apps for phones, at /app-store/, in English and French. tools/build.py puts the apps in place of APPS in
+     double braces. It follows the phone's language, #en and #fr in the address ask for one, and without scripts it's English.
      The script fills in this server's own address, so the page works on any server. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,16 +23,28 @@ a{color:var(--accent)}
 .apps img{flex:none;border-radius:12px}
 .apps div{flex:1;min-width:0}
 .go{display:inline-block;background:var(--accent);color:var(--on);border:0;border-radius:.6rem;padding:.7rem 1.1rem;font:inherit;font-weight:700;text-decoration:none}
-.go span{font-weight:400}
+.go small{font-size:1em;font-weight:400}
+nav{text-align:right}nav a{display:inline-block;padding:.4rem 0}
+[lang=fr] [lang=en],html:not([lang=fr]) [lang=fr]{display:none}
 .other{display:block;padding:.7rem 0 0}
 ol,ul{margin:.3rem 0;padding-left:1.4rem}li{margin-bottom:.5rem}
 details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
 summary{padding:.8rem 0;font-weight:700;cursor:pointer}
 a:focus-visible,summary:focus-visible{outline:3px solid var(--text);outline-offset:3px}
 </style>
+<script>
+(function () {
+  var d = document, r = d.documentElement;
+  function use(lang) { r.lang = lang; d.title = lang === "fr" ? "Applications pour téléphone" : "Phone apps"; }
+  use(/^#(en|fr)$/.test(location.hash) ? location.hash.slice(1) : /^fr/i.test(navigator.language || "") ? "fr" : "en");
+  window.useLanguage = use;
+})();
+</script>
 </head>
 <body>
+<nav><a href="#fr" lang="en" hreflang="fr">Français</a><a href="#en" lang="fr" hreflang="en">English</a></nav>
 <main>
+<div lang="en">
 <h1>Phone apps</h1>
 <p>Free apps for Android phones. They install from this box with no internet, and still work when you leave.</p>
 
@@ -41,16 +54,29 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--text);outline-offs
 <li>If Android asks, allow your browser to install apps, then go back.</li>
 <li>Tap Install.</li>
 </ol>
+</div>
+<div lang="fr">
+<h1>Applications pour téléphone</h1>
+<p>Des applications gratuites pour les téléphones Android. Elles s'installent depuis cette box, sans Internet, et marchent encore quand vous partez.</p>
+
+<h2>Installer une application</h2>
+<ol>
+<li>Appuyez sur Télécharger, puis ouvrez le fichier.</li>
+<li>Si Android le demande, autorisez votre navigateur à installer des applications, puis revenez en arrière.</li>
+<li>Appuyez sur Installer.</li>
+</ol>
+</div>
 <ul class="apps">
 {{APPS}}
 </ul>
 
+<div lang="en">
 <h2>Keep your apps up to date</h2>
 <p>The F-Droid app can update the apps from this page, from the internet or from this box. You set it up once.</p>
 <ol>
 <li>Install <a href="#org.fdroid.fdroid">F-Droid</a> from the list above.</li>
 <li>Join this Wi-Fi in your phone's settings, and stay connected if the phone says it has no internet. Turn off mobile data.</li>
-<li>Tap <a class="go" id="add" href="#by-hand">Add this box to F-Droid</a></li>
+<li>Tap <a class="go add" href="#by-hand">Add this box to F-Droid</a></li>
 <li>In F-Droid, tap Add mirror. You can turn mobile data on again.</li>
 </ol>
 <p>To update from this box later, join this Wi-Fi with mobile data off, and open My apps in F-Droid.</p>
@@ -79,14 +105,54 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--text);outline-offs
 <p>From 2027, Google is adding this check to Android phones, country by country. You can still install the app after changing a setting, which takes a day: in Settings, turn on Developer options, then "Allow apps from unverified developers", and follow the steps.</p>
 <p>Only do this for apps from a place you trust, such as this page. If someone is telling you to do it over the phone or in a message, stop: it may be a scam.</p>
 </details>
+</div>
+<div lang="fr">
+<h2>Garder vos applications à jour</h2>
+<p>L'application F-Droid peut mettre à jour les applications de cette page, depuis Internet ou depuis cette box. Vous la réglez une seule fois.</p>
+<ol>
+<li>Installez <a href="#org.fdroid.fdroid">F-Droid</a> depuis la liste ci-dessus.</li>
+<li>Connectez-vous à ce Wi-Fi dans les paramètres de votre téléphone, et restez connecté s'il dit qu'il n'y a pas d'accès à Internet. Désactivez les données mobiles.</li>
+<li>Appuyez sur <a class="go add" href="#a-la-main">Ajouter cette box à F-Droid</a></li>
+<li>Dans F-Droid, appuyez sur le bouton pour ajouter le miroir. Vous pouvez ensuite réactiver les données mobiles.</li>
+</ol>
+<p>Pour mettre à jour depuis cette box plus tard, connectez-vous à ce Wi-Fi, sans données mobiles, et ouvrez la liste de vos applications dans F-Droid.</p>
+<p><b>F-Droid montre des milliers d'applications, mais cette box n'a que celles de cette page.</b> Les autres ont besoin d'Internet, et ne se téléchargent pas sans lui.</p>
+<details id="a-la-main">
+<summary>Si le bouton ne fait rien, ou si F-Droid ne trouve pas cette box</summary>
+<p>Vérifiez que les données mobiles sont désactivées, et que vous êtes connecté à ce Wi-Fi dans les paramètres du téléphone. Si une application vous y a connecté, F-Droid ne peut pas l'utiliser : fermez cette application, puis connectez-vous dans les paramètres.</p>
+<p>Dans F-Droid, ouvrez les dépôts, appuyez sur le signe plus, et choisissez de saisir l'adresse du dépôt à la main. Écrivez <b class="address" data-path="/fdroid/repo">l'adresse de cette page, mais avec /fdroid/repo à la fin à la place de /app-store/</b>.</p>
+</details>
+
+<h2>En cas de problème</h2>
+<details>
+<summary>Le fichier ne se télécharge pas</summary>
+<p>La page qui s'ouvre toute seule quand vous vous connectez au Wi-Fi ne peut souvent pas télécharger de fichiers. Ouvrez votre navigateur, comme Chrome, et allez à <b class="address" data-path="/app-store/">l'adresse de cette page</b>. Si le navigateur vous met en garde contre ce téléchargement, choisissez de garder le fichier.</p>
+</details>
+<details>
+<summary>Android ne veut pas l'installer</summary>
+<ul>
+<li><b>Android 8 et plus récent :</b> ouvrez les paramètres, cherchez « Installer des applis inconnues », choisissez votre navigateur, et donnez l'autorisation.</li>
+<li><b>Android 7 :</b> ouvrez les paramètres, puis Sécurité, et activez « Sources inconnues ». Désactivez-les ensuite.</li>
+<li><b>« Application non installée » :</b> votre téléphone est peut-être trop ancien pour l'application, ou plein. Si l'application a deux fichiers, essayez l'autre.</li>
+</ul>
+</details>
+<details>
+<summary>Le téléphone dit que le développeur n'est pas vérifié</summary>
+<p>À partir de 2027, Google ajoute ce contrôle aux téléphones Android, pays par pays. Vous pouvez quand même installer l'application en changeant un réglage, ce qui prend une journée : dans les paramètres, activez les options pour les développeurs, puis l'autorisation des applications de développeurs non vérifiés, et suivez les étapes.</p>
+<p>Ne le faites que pour des applications qui viennent d'un endroit de confiance, comme cette page. Si quelqu'un vous le demande au téléphone ou dans un message, arrêtez : c'est peut-être une arnaque.</p>
+</details>
+</div>
 </main>
 <script>
 (function () {
-  var here = location.protocol + "//" + location.host, places = document.querySelectorAll(".address"), i;
+  var here = location.protocol + "//" + location.host, places = document.querySelectorAll(".address"),
+      buttons = document.querySelectorAll(".add"), languages = document.querySelectorAll("nav a"), i;
+  function change(e) { e.preventDefault(); useLanguage(this.hash.slice(1)); }
+  for (i = 0; i < languages.length; i++) { languages[i].addEventListener("click", change); }
   if (!/^http/.test(here)) { return; }
   for (i = 0; i < places.length; i++) { places[i].textContent = here + places[i].getAttribute("data-path"); }
   // F-Droid has no link of its own for a server without HTTPS, so this is an Android link that names the app.
-  document.getElementById("add").href = "intent://fdroid.link/#" + here + "/fdroid/repo?fingerprint={{FINGERPRINT}}#Intent;scheme=https;package=org.fdroid.fdroid;end";
+  for (i = 0; i < buttons.length; i++) { buttons[i].href = "intent://fdroid.link/#" + here + "/fdroid/repo?fingerprint={{FINGERPRINT}}#Intent;scheme=https;package=org.fdroid.fdroid;end"; }
 })();
 </script>
 </body>
