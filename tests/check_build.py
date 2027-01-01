@@ -52,7 +52,8 @@ def files(store):
     page = (store / "downloads/android/index.html").read_text(encoding="utf-8")
     check("{{" not in page, "the page has a part that isn't filled in")
     check("faya" not in page.lower(), "the page should work on any server, but names Faya Spot")
-    for link in re.findall(r'(?:href|src)="/([^"]+)"', page):
+    check('href="/downloads" hidden' in page, "the link to other downloads should be hidden until the server has them")
+    for link in set(re.findall(r'(?:href|src)="/([^"]+)"', page)) - {"downloads"}:
         check((store / link).is_file(), "the page links to /%s, which isn't there" % link)
     return apps
 
