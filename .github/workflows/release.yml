@@ -34,7 +34,7 @@ jobs:
           test "v$(cat VERSION)" = "$TAG" || { echo "::error::Tag $TAG doesn't match VERSION, $(cat VERSION)"; exit 1; }
       - uses: actions/download-artifact@v8
         with:
-          name: offline-app-store
+          name: offline-android-apps
           path: dist
       - name: Attach it
         run: |

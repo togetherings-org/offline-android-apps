@@ -31,10 +31,10 @@ jobs:
           "$RUNNER_TEMP/venv/bin/python" -u tools/build.py
           cat dist/notes.md >> "$GITHUB_STEP_SUMMARY"
       - name: Check its files, and how nginx serves them
-        run: python3 tests/check_build.py dist/offline-app-store-*/
+        run: python3 tests/check_build.py dist/offline-android-apps-*/
       - uses: actions/upload-artifact@v7
         with:
-          name: offline-app-store
+          name: offline-android-apps
           path: |
             dist/*.tar
             dist/SHA256SUMS

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make the offline app store: python3 tools/build.py. The result is in dist/.
+"""Make the page of Android apps, and the mirror of F-Droid: python3 tools/build.py. The result is in dist/.
 
 Downloads F-Droid's signed list and the newest version of each app in apps.json, all unchanged, and checks them. Needs
 fdroidserver (for the signature on the list), jarsigner, and apksigner. README.md says what's in the result.
@@ -138,7 +138,7 @@ def newest(package, signer):
 
 def fetch_release(app, store):
     """An app that isn't on F-Droid: the one file from its makers that apps.json names. It goes beside the page."""
-    release, folder = app["release"], store / "app-store/files"
+    release, folder = app["release"], store / "downloads/android/files"
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / ("%s_%d.apk" % (app["id"], release["code"]))
     print("downloading %s %s" % (app["title"], release["version"]))
@@ -244,12 +244,12 @@ def notes(apps, entry):
 
 def write(store, apps, entry):
     """Everything in the store that isn't F-Droid's."""
-    (store / "app-store").mkdir(parents=True, exist_ok=True)
-    (store / "app-store/index.html").write_text(page(apps), encoding="utf-8", newline="\n")
-    (store / "app-store/apps.json").write_text(json.dumps(
-        {"kind": "offline-app-store", "version": VERSION, "list_time": entry["timestamp"], "apps": apps},
+    (store / "downloads/android").mkdir(parents=True, exist_ok=True)
+    (store / "downloads/android/index.html").write_text(page(apps), encoding="utf-8", newline="\n")
+    (store / "downloads/android/apps.json").write_text(json.dumps(
+        {"kind": "offline-android-apps", "version": VERSION, "list_time": entry["timestamp"], "apps": apps},
         indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
-    shutil.copyfile(ROOT / "nginx/offline-app-store.conf", store / "nginx.conf")
+    shutil.copyfile(ROOT / "nginx/offline-android-apps.conf", store / "nginx.conf")
 
 
 def pack(store, dist):
@@ -268,7 +268,7 @@ def pack(store, dist):
 def main():
     dist = ROOT / "dist"
     shutil.rmtree(dist, ignore_errors=True)
-    store = dist / ("offline-app-store-" + VERSION)
+    store = dist / ("offline-android-apps-" + VERSION)
     repo = store / "fdroid/repo"
     repo.mkdir(parents=True)
     entry, listed = fetch_list(repo)

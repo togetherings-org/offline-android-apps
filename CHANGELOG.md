@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0
+
+- **A new name and address.** This is now Offline Android apps, and its page is at `/downloads/android`, no longer at
+  `/app-store/`. "App Store" is the name of Apple's store, and these apps are only for Android. The mirror's address stays
+  `/fdroid/repo`, so phones that added it don't need to change anything.
+- The release's file, its folder on a server, and the web server's settings have the new name too: `offline-android-apps`. In
+  the release, the page's folder is `downloads/android/`, and `kind` in `apps.json` is `offline-android-apps`. The README says
+  how to take the old ones out.
+- The page links to the server's other downloads, if it has a page for them
+  ([offline-downloads](https://github.com/togetherings-org/offline-downloads)).
+
 ## 0.2.0
 
 - The page is at `/app-store/`, no longer at `/apps/`, and its folder in the release is `app-store/`. The mirror's address stays

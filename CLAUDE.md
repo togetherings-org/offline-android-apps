@@ -1,6 +1,6 @@
 # Notes for working on this repository
 
-- This makes the offline app store (README.md says how it fits together). The plan is in #2, and how
+- This makes the page of Android apps at `/downloads/android`, and a mirror of F-Droid with the same apps (README.md says how it fits together). The plan is in #2, and how
   phones could bring updates to a server is in togetherings-org/faya-spot-app#13. Keep them up to date as work here starts
   and finishes.
 - **It must work on any server,** not only a Faya Spot: no name or address of a server in the page or the settings, and
@@ -9,7 +9,8 @@
 - **The list and the apps go together,** in one release. The build carries exactly the versions that F-Droid offers as
   newest, and every file that its signed list needs.
 - **Plain HTTP:** the servers have no HTTPS. Never send browsers to `https://` on the server itself.
-- The packages for computers (an apt repository) get a repository of their own.
+- Programs for Linux are in offline-linux-packages, and the Downloads page that links to both is in offline-downloads. Each
+  works without the others. Android and iPhone things never share a page.
 - Tests: README.md, "Building it".
 - Words people see: plain words, sentence case, active voice, and the Oxford comma in English lists. Never add a language
   without asking the owner.
