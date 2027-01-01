@@ -1,11 +1,14 @@
-# Offline app store
+# Offline Android apps
 
 Android apps from a local server, with no internet: a page where people tap an app to install it, and a mirror of the
 [F-Droid](https://f-droid.org/) store with the same apps, so the F-Droid app can update them from the server too. It's for
 [Internet-in-a-Box](https://internet-in-a-box.org/), [Faya Spot](https://github.com/togetherings-org/faya-spot), and other
 servers on a local network, and works on plain HTTP.
 
-[Download](https://github.com/togetherings-org/offline-app-store/releases) · Plan: [#2](https://github.com/togetherings-org/offline-app-store/issues/2)
+[Download](https://github.com/togetherings-org/offline-android-apps/releases) · Plan: [#2](https://github.com/togetherings-org/offline-android-apps/issues/2)
+
+It works by itself, or beside the other download pages of
+[offline-downloads](https://github.com/togetherings-org/offline-downloads), which links to it.
 
 **This isn't made or endorsed by F-Droid.** The apps and F-Droid's list are unchanged copies.
 
@@ -27,27 +30,30 @@ refused, and a list of our own would need a key to make and keep safe.
 
 ## Putting it on a server
 
-Each [release](https://github.com/togetherings-org/offline-app-store/releases) has `offline-app-store-<version>.tar` and its
+Each [release](https://github.com/togetherings-org/offline-android-apps/releases) has `offline-android-apps-<version>.tar` and its
 checksum in `SHA256SUMS`. Inside are:
 
-- `app-store/`, the page, to serve at `/app-store/`. `apps.json` beside it lists the apps for programs to read: each one's
+- `downloads/android/`, the page, to serve at `/downloads/android`. `apps.json` beside it lists the apps for programs to read: each one's
   ID and signer, and each file's version, checksum, oldest Android (`min_sdk`), and kinds of processor (empty means any).
 - `fdroid/repo/`, the mirror, to serve at `/fdroid/repo`. F-Droid's list, whole, and the files for only our apps from F-Droid.
-- `nginx.conf`, the settings for nginx ([`nginx/offline-app-store.conf`](nginx/offline-app-store.conf) here).
+- `nginx.conf`, the settings for nginx ([`nginx/offline-android-apps.conf`](nginx/offline-android-apps.conf) here).
 
 A [Faya Spot](https://github.com/togetherings-org/faya-spot) does this by itself. On another Internet-in-a-Box, download
 both files into one folder, then run this there, to install or update it:
 
 ```sh
-sha256sum -c SHA256SUMS && tar -xf offline-app-store-*.tar && rm offline-app-store-*.tar
-sudo rm -rf /library/www/offline-app-store
-sudo mv offline-app-store-* /library/www/offline-app-store
-sudo chown -R root:root /library/www/offline-app-store
-sudo cp /library/www/offline-app-store/nginx.conf /etc/nginx/conf.d/offline-app-store.conf
+sha256sum -c SHA256SUMS && tar -xf offline-android-apps-*.tar && rm offline-android-apps-*.tar
+sudo rm -rf /library/www/offline-android-apps
+sudo mv offline-android-apps-* /library/www/offline-android-apps
+sudo chown -R root:root /library/www/offline-android-apps
+sudo cp /library/www/offline-android-apps/nginx.conf /etc/nginx/conf.d/offline-android-apps.conf
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-Then open `/app-store/` on the server from a phone. To take it out, delete that folder and that file, and reload nginx.
+Then open `/downloads/android` on the server from a phone. To take it out, delete that folder and that file, and reload nginx.
+
+**Coming from 0.2.0 or earlier,** when this was named Offline app store: also delete `/library/www/offline-app-store` and
+`/etc/nginx/conf.d/offline-app-store.conf` before you reload nginx, since nginx refuses two sections for one address.
 
 Always replace the whole folder. F-Droid offers whatever its list says is newest, so the list and the apps have to
 change together. For another web server, the comments in `nginx.conf` say what it needs to do.
@@ -112,7 +118,7 @@ Needs Linux, Python 3.9 or later, a Java runtime with `jarsigner`, `apksigner`, 
 pip install fdroidserver
 python3 -m unittest discover -s tests -p 'test_*.py'
 python3 tools/build.py                                # the result is in dist/
-python3 tests/check_build.py dist/offline-app-store-*/  # its files, and how nginx serves them
+python3 tests/check_build.py dist/offline-android-apps-*/  # its files, and how nginx serves them
 ```
 
 It checks F-Droid's signature on its list, each app against that list, and who signed each app. GitHub does all this on

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- The page of apps for phones, at /app-store/, in English and French. tools/build.py puts the apps in place of APPS in
+<!-- The page of Android apps, at /downloads/android, in English and French. tools/build.py puts the apps in place of APPS in
      double braces. It follows the phone's language, #en and #fr in the address ask for one, and without scripts it's English.
      The script fills in this server's own address, so the page works on any server. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phone apps</title>
+<title>Android apps</title>
 <style>
 /* Light and dark, like the device, unless data-theme says which. */
 :root{--page:#fff;--soft:#f1f3f4;--text:#000;--text2:#4d5156;--line:#dadce0;--accent:#1a4fa3;--on:#fff;color-scheme:light}
@@ -26,7 +26,7 @@ a{color:var(--accent)}
 .apps div{flex:1;min-width:0}
 .go{display:inline-block;background:var(--accent);color:var(--on);border:0;border-radius:.6rem;padding:.7rem 1.1rem;font:inherit;font-weight:700;text-decoration:none}
 .go small{font-size:1em;font-weight:400}
-nav{text-align:right}nav a{display:inline-block;padding:.4rem 0}
+nav{display:flex;justify-content:flex-end}nav [hidden]{display:none}.up{margin-right:auto}nav a{display:inline-block;padding:.4rem 0}
 [lang=fr] [lang=en],html:not([lang=fr]) [lang=fr]{display:none}
 .other{display:block;padding:.7rem 0 0}
 ol,ul{margin:.3rem 0;padding-left:1.4rem}li{margin-bottom:.5rem}
@@ -37,12 +37,12 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--text);outline-offs
 <script>
 (function () {
   var d = document, r = d.documentElement;
-  function use(lang) { r.lang = lang; d.title = lang === "fr" ? "Applications pour téléphone" : "Phone apps"; }
+  function use(lang) { r.lang = lang; d.title = lang === "fr" ? "Applications Android" : "Android apps"; }
   use(/^#(en|fr)$/.test(location.hash) ? location.hash.slice(1) : /^fr/i.test(navigator.language || "") ? "fr" : "en");
   window.useLanguage = use;
   // For a server that lets people choose a theme on its pages: its script calls setPageTheme with "light", "dark", or
   // "auto" (like the device). The page remembers it, to open in the right one next time.
-  var KEY = "offline-app-store-theme";
+  var KEY = "offline-android-apps-theme";
   function show(theme) {
     if (theme === "light" || theme === "dark") { r.setAttribute("data-theme", theme); } else { r.removeAttribute("data-theme"); }
   }
@@ -55,11 +55,11 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--text);outline-offs
 </script>
 </head>
 <body>
-<nav><a href="#fr" lang="en" hreflang="fr">Français</a><a href="#en" lang="fr" hreflang="en">English</a></nav>
+<nav><a class="up" href="/downloads" hidden><span lang="en">Downloads</span><span lang="fr">Téléchargements</span></a><a href="#fr" lang="en" hreflang="fr">Français</a><a href="#en" lang="fr" hreflang="en">English</a></nav>
 <main>
 <div lang="en">
-<h1>Phone apps</h1>
-<p>Free apps for Android phones. They install from this box with no internet, and still work when you leave.</p>
+<h1>Android apps</h1>
+<p>Free apps for Android phones and tablets. They install from this box with no internet, and still work when you leave.</p>
 
 <h2>Install an app</h2>
 <ol>
@@ -69,8 +69,8 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--text);outline-offs
 </ol>
 </div>
 <div lang="fr">
-<h1>Applications pour téléphone</h1>
-<p>Des applications gratuites pour les téléphones Android. Elles s'installent depuis cette box, sans Internet, et marchent encore quand vous partez.</p>
+<h1>Applications Android</h1>
+<p>Des applications gratuites pour les téléphones et les tablettes Android. Elles s'installent depuis cette box, sans Internet, et marchent encore quand vous partez.</p>
 
 <h2>Installer une application</h2>
 <ol>
@@ -97,13 +97,13 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--text);outline-offs
 <details id="by-hand">
 <summary>If the button does nothing, or F-Droid can't find this box</summary>
 <p>Check that mobile data is off, and that you joined this Wi-Fi in the phone's settings. If an app joined it for you, F-Droid can't use it: close that app, then join in the settings.</p>
-<p>In F-Droid, open Repositories, tap the plus sign, and choose "Enter repository URL manually". Type <b class="address" data-path="/fdroid/repo">this page's address, but with /fdroid/repo at the end in place of /app-store/</b>.</p>
+<p>In F-Droid, open Repositories, tap the plus sign, and choose "Enter repository URL manually". Type <b class="address" data-path="/fdroid/repo">this page's address, but with /fdroid/repo at the end in place of /downloads/android</b>.</p>
 </details>
 
 <h2>If something goes wrong</h2>
 <details>
 <summary>The file doesn't download</summary>
-<p>The page that opens by itself when you join the Wi-Fi often can't download files. Open your browser, such as Chrome, and go to <b class="address" data-path="/app-store/">the address of this page</b>. If the browser warns about the download, choose to keep the file.</p>
+<p>The page that opens by itself when you join the Wi-Fi often can't download files. Open your browser, such as Chrome, and go to <b class="address" data-path="/downloads/android">the address of this page</b>. If the browser warns about the download, choose to keep the file.</p>
 </details>
 <details>
 <summary>Android won't install it</summary>
@@ -133,13 +133,13 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--text);outline-offs
 <details id="a-la-main">
 <summary>Si le bouton ne fait rien, ou si F-Droid ne trouve pas cette box</summary>
 <p>Vérifiez que les données mobiles sont désactivées, et que vous êtes connecté à ce Wi-Fi dans les paramètres du téléphone. Si une application vous y a connecté, F-Droid ne peut pas l'utiliser : fermez cette application, puis connectez-vous dans les paramètres.</p>
-<p>Dans F-Droid, ouvrez les dépôts, appuyez sur le signe plus, et choisissez de saisir l'adresse du dépôt à la main. Écrivez <b class="address" data-path="/fdroid/repo">l'adresse de cette page, mais avec /fdroid/repo à la fin à la place de /app-store/</b>.</p>
+<p>Dans F-Droid, ouvrez les dépôts, appuyez sur le signe plus, et choisissez de saisir l'adresse du dépôt à la main. Écrivez <b class="address" data-path="/fdroid/repo">l'adresse de cette page, mais avec /fdroid/repo à la fin à la place de /downloads/android</b>.</p>
 </details>
 
 <h2>En cas de problème</h2>
 <details>
 <summary>Le fichier ne se télécharge pas</summary>
-<p>La page qui s'ouvre toute seule quand vous vous connectez au Wi-Fi ne peut souvent pas télécharger de fichiers. Ouvrez votre navigateur, comme Chrome, et allez à <b class="address" data-path="/app-store/">l'adresse de cette page</b>. Si le navigateur vous met en garde contre ce téléchargement, choisissez de garder le fichier.</p>
+<p>La page qui s'ouvre toute seule quand vous vous connectez au Wi-Fi ne peut souvent pas télécharger de fichiers. Ouvrez votre navigateur, comme Chrome, et allez à <b class="address" data-path="/downloads/android">l'adresse de cette page</b>. Si le navigateur vous met en garde contre ce téléchargement, choisissez de garder le fichier.</p>
 </details>
 <details>
 <summary>Android ne veut pas l'installer</summary>
@@ -159,10 +159,15 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--text);outline-offs
 <script>
 (function () {
   var here = location.protocol + "//" + location.host, places = document.querySelectorAll(".address"),
-      buttons = document.querySelectorAll(".add"), languages = document.querySelectorAll("nav a"), i;
+      buttons = document.querySelectorAll(".add"), languages = document.querySelectorAll("nav [hreflang]"), i;
   function change(e) { e.preventDefault(); useLanguage(this.hash.slice(1)); }
   for (i = 0; i < languages.length; i++) { languages[i].addEventListener("click", change); }
   if (!/^http/.test(here)) { return; }
+  // A link to the server's other downloads, if it has a page for them (github.com/togetherings-org/offline-downloads).
+  var ask = new XMLHttpRequest();
+  ask.open("HEAD", "/downloads");
+  ask.onload = function () { document.querySelector(".up").hidden = ask.status !== 200; };
+  ask.send();
   for (i = 0; i < places.length; i++) { places[i].textContent = here + places[i].getAttribute("data-path"); }
   // F-Droid has no link of its own for a server without HTTPS, so this is an Android link that names the app.
   for (i = 0; i < buttons.length; i++) { buttons[i].href = "intent://fdroid.link/#" + here + "/fdroid/repo?fingerprint={{FINGERPRINT}}#Intent;scheme=https;package=org.fdroid.fdroid;end"; }
